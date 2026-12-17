@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amadeo supreme — Streaming Center</title>
+<style>
+  :root {
+    --bg-primary: #0f0f0f;
+    --bg-secondary: #181818;
+    --bg-hover: #242424;
+    --bg-elevated: #282828;
+    --border-color: #2e2e2e;
+    --text-primary: #f1f1f1;
+    --text-secondary: #aaaaaa;
+    --accent: #3ea6ff;
+    --accent-red: #ff4e45;
+    --accent-green: #2ba640;
+    --accent-amber: #f59e0b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  header {
+    height: 60px;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3ea6ff, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background-color: rgba(245, 158, 11, 0.15);
+    color: var(--accent-amber);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    transition: background 0.15s, transform 0.08s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .btn-secondary {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+  }
+
+  .btn-secondary:hover {
+    background-color: #343434;
+  }
+
+  .btn-primary {
+    background-color: var(--accent);
+    color: #0f0f0f;
+  }
+
+  .btn-primary:hover {
+    background-color: #65b8ff;
+  }
+
+  .btn-live {
+    background-color: var(--accent-red);
+    color: #fff;
+  }
+
+  .btn-live.active {
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 78, 69, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(255, 78, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 78, 69, 0); }
+  }
+
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  aside {
+    width: 220px;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 10px;
+    flex-shrink: 0;
+  }
+
+  .channel-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #3ea6ff, #111827);
+    border: 2px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .channel-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .channel-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .nav-item {
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 4px;
+  }
+
+  .nav-item:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .nav-item.active {
+    background-color: var(--bg-elevated);
+    color: var(--accent-red);
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .toolbar {
+    padding: 16px 24px 0 24px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-primary);
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 24px;
+  }
+
+  .tab {
+    padding-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+
+  .tab.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--text-primary);
+  }
+
+  .filter-bar {
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .filter-input {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    width: 280px;
+    outline: none;
+  }
+
+  .filter-input:focus {
+    border-color: var(--accent);
+  }
+
+  .content-split {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .table-container {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    z-index: 2;
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+  }
+
+  tr:hover {
+    background-color: var(--bg-hover);
+  }
+
+  tr.selected-row {
+    background-color: rgba(62, 166, 255, 0.08);
+  }
+
+  .video-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .thumb {
+    width: 112px;
+    height: 63px;
+    border-radius: 4px;
+    background-color: #202020;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 11px;
+    color: #fff;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+  }
+
+  .duration-tag {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  .video-info {
+    max-width: 340px;
+  }
+
+  .video-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .video-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vis-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot-unlisted { background-color: var(--accent-amber); }
+  .dot-public { background-color: var(--accent-green); }
+  .dot-scheduled { background-color: var(--accent); }
+  .dot-draft { background-color: var(--text-secondary); }
+
+  .player-panel {
+    width: 380px;
+    background-color: var(--bg-secondary);
+    border-left: 1px solid var(--border-color);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .player-screen {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 12px;
+  }
+
+  .player-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+  }
+
+  .equalizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 28px;
+    margin-top: 10px;
+  }
+
+  .eq-bar {
+    width: 5px;
+    height: 6px;
+    background-color: var(--accent);
+    border-radius: 2px;
+    transition: height 0.12s ease;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .meta-box {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-secondary);
+  }
+
+  .meta-row span:last-child {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  select.vis-select {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 960px) {
+    aside { display: none; }
+    .content-split { flex-direction: column; }
+    .player-panel { width: 100%; border-left: none; border-top: 1px solid var(--border-color); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">AS</div>
+    <div>
+      <div class="brand-title">Amadeo supreme</div>
+    </div>
+    <span class="status-pill" id="centerStatus">🔒 Unlisted Streaming Center</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-secondary" id="soundToggleBtn" onclick="toggleMute()">🔊 Sound: ON</button>
+    <label class="btn-secondary" style="cursor:pointer;">
+      📤 Add Local Video
+      <input type="file" id="localFileInput" accept="video/*" style="display:none" onchange="handleLocalUpload(event)">
+    </label>
+    <button class="btn-live" id="liveBtn" onclick="toggleLiveStream()">🔴 Go Live</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="channel-card">
+      <div class="avatar">A</div>
+      <div class="channel-name">Amadeo supreme</div>
+      <div class="channel-sub">Unlisted Streaming Hub</div>
+    </div>
+    <div class="nav-item active" onclick="selectNav(this, 'all')">🎬 Content</div>
+    <div class="nav-item" onclick="selectNav(this, 'Unlisted')">🔒 Unlisted Streams</div>
+    <div class="nav-item" onclick="selectNav(this, 'Public')">🌐 Public Uploads</div>
+    <div class="nav-item" onclick="selectNav(this, 'Scheduled')">🕒 Scheduled</div>
+    <div class="nav-item" onclick="selectNav(this, 'Draft')">📝 Drafts</div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <div class="page-title">
+        <span>Channel content</span>
+        <span style="font-size:13px; color:var(--text-secondary); font-weight:500;" id="videoCountLabel">17 videos</span>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="setTab(this, 'all')">Videos</div>
+        <div class="tab" onclick="setTab(this, 'Unlisted')">Unlisted</div>
+        <div class="tab" onclick="setTab(this, 'Public')">Public</div>
+        <div class="tab" onclick="setTab(this, 'Scheduled')">Scheduled</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" class="filter-input" id="searchInput" placeholder="Filter videos by title or status..." oninput="renderTable()">
+    </div>
+
+    <div class="content-split">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Video</th>
+              <th>Restrictions</th>
+              <th>Visibility</th>
+              <th>Date ↓</th>
+              <th>Views</th>
+              <th>Comments</th>
+            </tr>
+          </thead>
+          <tbody id="videoTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="player-panel">
+        <div style="font-weight:700; font-size:14px; display:flex; justify-content:space-between; align-items:center;">
+          <span>Stream & Playback Monitor</span>
+          <span id="liveIndicator" style="font-size:11px; color:var(--text-secondary);">OFFLINE</span>
+        </div>
+
+        <div class="player-screen" id="playerScreen">
+          <video id="realVideoPlayer" controls></video>
+          <div id="simDisplay">
+            <div style="font-size:14px; font-weight:700; margin-bottom:6px;" id="simTitle">Select a video to preview</div>
+            <div style="font-size:11px; color:var(--text-secondary);" id="simStatus">Ready for unlisted stream playback</div>
+            <div class="equalizer" id="equalizer">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-primary" id="playPauseBtn" onclick="togglePlay()">▶ Play Preview</button>
+          <button class="btn-secondary" onclick="playChime(523.25)">🎵 Test Audio Tone</button>
+        </div>
+
+        <div class="meta-box" id="metaBox">
+          <div class="meta-row"><span>Selected Title</span><span id="metaTitle">—</span></div>
+          <div class="meta-row">
+            <span>Visibility</span>
+            <span>
+              <select class="vis-select" id="metaVisSelect" onchange="updateSelectedVisibility(this.value)">
+                <option value="Unlisted">Unlisted</option>
+                <option value="Public">Public</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </span>
+          </div>
+          <div class="meta-row"><span>Date</span><span id="metaDate">—</span></div>
+          <div class="meta-row"><span>Views</span><span id="metaViews">—</span></div>
+          <div class="meta-row"><span>Comments</span><span id="metaComments">—</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const initialVideos = [
+    { id: 1, title: "Amadeo supreme", desc: "Unlisted streaming center main hub broadcast", visibility: "Unlisted", date: "Dec 17, 2026", views: 0, comments: 0, duration: "LIVE", color: "#3ea6ff" },
+    { id: 2, title: "Peppa pig Anime S1 E1 - The first episode", desc: "Moody isn't gonna do anything about Peppa", visibility: "Scheduled", date: "Jan 1, 2027", views: 1, comments: 0, duration: "1:12", color: "#ec4899" },
+    { id: 3, title: "Amadeo Rosal Crispbon - It's a beautiful day in the neighborhood FUNK", desc: "Listen to Daniel Tiger's Neighborhood FUNK", visibility: "Scheduled", date: "Dec 25, 2026", views: 0, comments: 0, duration: "1:45", color: "#f97316" },
+    { id: 4, title: "YouTube Amadeo Rosal Crispbon enterprise", desc: "Thank you for 1,000 views and subscribers", visibility: "Public", date: "Dec 13, 2026", views: 19, comments: 0, duration: "0:34", color: "#ef4444" },
+    { id: 5, title: "proof that I am half cat", desc: "Subscribe for more random videos", visibility: "Unlisted", date: "Dec 12, 2026", views: 0, comments: 0, duration: "0:18", color: "#f59e0b" },
+    { id: 6, title: "just a random free PROMO video for music", desc: "Check out the playlist on Amadeo Rosal Crispbon", visibility: "Public", date: "Dec 11, 2026", views: 16, comments: 2, duration: "0:49", color: "#10b981" },
+    { id: 7, title: "how to join add video to Amadeo film", desc: "Tutorial for adding videos to the collaborative playlist", visibility: "Public", date: "Dec 11, 2026", views: 8, comments: 0, duration: "1:05", color: "#6366f1" },
+    { id: 8, title: "Peppa Pig Alphabet", desc: "Full alphabet remix compilation", visibility: "Public", date: "Dec 11, 2026", views: 34, comments: 0, duration: "1:50", color: "#d946ef" },
+    { id: 9, title: "lal", desc: "Draft upload", visibility: "Draft", date: "Dec 10, 2026", views: 0, comments: 0, duration: "0:10", color: "#6b7280" },
+    { id: 10, title: "thank you these are all the views", desc: "Milestone thank you update", visibility: "Public", date: "Dec 10, 2026", views: 4, comments: 0, duration: "0:28", color: "#14b8a6" },
+    { id: 11, title: "I WON 2026 RECAP AND BEAT DDBBELT", desc: "2026 recap celebration video", visibility: "Public", date: "Dec 10, 2026", views: 5, comments: 0, duration: "2:14", color: "#eab308" },
+    { id: 12, title: "Amadeo Rosal Crispbon - Meow synth", desc: "Original synth track experiment", visibility: "Public", date: "Dec 10, 2026", views: 12, comments: 1, duration: "1:33", color: "#8b5cf6" },
+    { id: 13, title: "You don't fit, I just try - song for Biskek", desc: "Custom song dedication", visibility: "Public", date: "Dec 6, 2026", views: 24, comments: 0, duration: "2:02", color: "#3b82f6" },
+    { id: 14, title: "the gang", desc: "Recording session clip", visibility: "Public", date: "Dec 5, 2026", views: 21, comments: 0, duration: "0:41", color: "#22c55e" },
+    { id: 15, title: "this video has a YouTube easter egg...", desc: "Hidden detail showcase", visibility: "Public", date: "Dec 2, 2026", views: 11, comments: 0, duration: "0:22", color: "#06b6d4" },
+    { id: 16, title: "a random song I made", desc: "Original music creation", visibility: "Public", date: "Dec 2, 2026", views: 33, comments: 0, duration: "1:58", color: "#f43f5e" },
+    { id: 17, title: "Amadeo Rosal Crispbon - effort", desc: "Music track release", visibility: "Public", date: "Dec 2, 2026", views: 6, comments: 0, duration: "1:20", color: "#a855f7" },
+    { id: 18, title: "Amadeo Rosal Crispbon - life is hard", desc: "Music track release", visibility: "Public", date: "Dec 1, 2026", views: 9, comments: 0, duration: "1:15", color: "#64748b" }
+  ];
+
+  let videos = [...initialVideos];
+  let currentFilter = "all";
+  let selectedVideo = videos[0];
+  let isMuted = false;
+  let isPlaying = false;
+  let isLive = false;
+  let audioCtx = null;
+  let eqInterval = null;
+  let synthLoop = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
+
+  function playChime(freq = 440, duration = 0.14, type = "sine") {
+    if (isMuted) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    const btn = document.getElementById("soundToggleBtn");
+    btn.textContent = isMuted ? "🔇 Sound: OFF" : "🔊 Sound: ON";
+    const vid = document.getElementById("realVideoPlayer");
+    vid.muted = isMuted;
+    if (!isMuted) playChime(587.33, 0.12);
+  }
+
+  function toggleLiveStream() {
+    isLive = !isLive;
+    const btn = document.getElementById("liveBtn");
+    const indicator = document.getElementById("liveIndicator");
+    if (isLive) {
+      btn.classList.add("active");
+      btn.textContent = "⏹ End Stream";
+      indicator.textContent = "🔴 LIVE STREAMING";
+      indicator.style.color = "var(--accent-red)";
+      playChime(523.25, 0.12);
+      setTimeout(() => playChime(659.25, 0.18), 110);
+    } else {
+      btn.classList.remove("active");
+      btn.textContent = "🔴 Go Live";
+      indicator.textContent = "OFFLINE";
+      indicator.style.color = "var(--text-secondary)";
+      playChime(392.0, 0.16);
+    }
+  }
+
+  function selectNav(el, filter) {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    el.classList.add("active");
+    currentFilter = filter;
+    playChime(493.88, 0.08);
+    renderTable();
+  }
+
+  function setTab(el, filter) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    currentFilter = filter;
+    playChime(493.88, 0.08);
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("videoTableBody");
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    tbody.innerHTML = "";
+
+    const filtered = videos.filter(v => {
+      const matchesFilter = currentFilter === "all" || v.visibility === currentFilter;
+      const matchesQuery = v.title.toLowerCase().includes(query) || v.visibility.toLowerCase().includes(query);
+      return matchesFilter && matchesQuery;
+    });
+
+    document.getElementById("videoCountLabel").textContent = `${filtered.length} video${filtered.length === 1 ? "" : "s"}`;
+
+    filtered.forEach(video => {
+      const tr = document.createElement("tr");
+      if (selectedVideo && selectedVideo.id === video.id) {
+        tr.classList.add("selected-row");
+      }
+
+      const dotClass = "dot-" + video.visibility.toLowerCase();
+
+      tr.innerHTML = `
+        <td>
+          <div class="video-cell" onclick="selectVideo(${video.id})">
+            <div class="thumb" style="background: linear-gradient(135deg, ${video.color}, #111);">
+              <span>${video.visibility === "Unlisted" ? "🔒" : "▶"}</span>
+              <span class="duration-tag">${video.duration}</span>
+            </div>
+            <div class="video-info">
+              <div class="video-title">${video.title}</div>
+              <div class="video-desc">${video.desc}</div>
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--text-secondary);">None</td>
+        <td>
+          <span class="vis-badge">
+            <span class="dot ${dotClass}"></span>
+            ${video.visibility}
+          </span>
+        </td>
+        <td>
+          <div>${video.date}</div>
+          <div style="font-size:11px; color:var(--text-secondary);">${video.visibility === "Scheduled" ? "Scheduled" : "Published"}</div>
+        </td>
+        <td>${video.views}</td>
+        <td>${video.comments}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function selectVideo(id) {
+    selectedVideo = videos.find(v => v.id === id);
+    if (!selectedVideo) return;
+    playChime(440, 0.09);
+
+    document.getElementById("metaTitle").textContent = selectedVideo.title;
+    document.getElementById("metaVisSelect").value = selectedVideo.visibility;
+    document.getElementById("metaDate").textContent = selectedVideo.date;
+    document.getElementById("metaViews").textContent = selectedVideo.views;
+    document.getElementById("metaComments").textContent = selectedVideo.comments;
+
+    const realPlayer = document.getElementById("realVideoPlayer");
+    const simDisplay = document.getElementById("simDisplay");
+
+    stopPlayback();
+
+    if (selectedVideo.fileUrl) {
+      simDisplay.style.display = "none";
+      realPlayer.style.display = "block";
+      realPlayer.src = selectedVideo.fileUrl;
+      realPlayer.muted = isMuted;
+    } else {
+      realPlayer.style.display = "none";
+      realPlayer.pause();
+      simDisplay.style.display = "block";
+      document.getElementById("simTitle").textContent = selectedVideo.title;
+      document.getElementById("simStatus").textContent = `${selectedVideo.visibility} • ${selectedVideo.duration}`;
+    }
+
+    renderTable();
+  }
+
+  function togglePlay() {
+    if (!selectedVideo) return;
+    const realPlayer = document.getElementById("realVideoPlayer");
+
+    if (selectedVideo.fileUrl) {
+      if (realPlayer.paused) {
+        realPlayer.play();
+        isPlaying = true;
+        document.getElementById("playPauseBtn").textContent = "⏸ Pause Preview";
+      } else {
+        realPlayer.pause();
+        isPlaying = false;
+        document.getElementById("playPauseBtn").textContent = "▶ Play Preview";
+      }
+      return;
+    }
+
+    if (isPlaying) {
+      stopPlayback();
+    } else {
+      isPlaying = true;
+      document.getElementById("playPauseBtn").textContent = "⏸ Pause Preview";
+      document.getElementById("simStatus").textContent = "Playing stream preview audio...";
+      const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+      let idx = 0;
+      playChime(notes[0], 0.18, "triangle");
+      synthLoop = setInterval(() => {
+        idx = (idx + 1) % notes.length;
+        playChime(notes[idx], 0.18, "triangle");
+      }, 320);
+
+      const bars = document.querySelectorAll(".eq-bar");
+      eqInterval = setInterval(() => {
+        bars.forEach(bar => {
+          bar.style.height = (Math.floor(Math.random() * 22) + 5) + "px";
+        });
+      }, 130);
+    }
+  }
+
+  function stopPlayback() {
+    isPlaying = false;
+    document.getElementById("playPauseBtn").textContent = "▶ Play Preview";
+    if (synthLoop) clearInterval(synthLoop);
+    if (eqInterval) clearInterval(eqInterval);
+    document.querySelectorAll(".eq-bar").forEach(bar => bar.style.height = "6px");
+  }
+
+  function updateSelectedVisibility(newVis) {
+    if (!selectedVideo) return;
+    selectedVideo.visibility = newVis;
+    playChime(554.37, 0.1);
+    renderTable();
+  }
+
+  function handleLocalUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const newVid = {
+      id: Date.now(),
+      title: file.name.replace(/\.[^/.]+$/, ""),
+      desc: "Local upload to Amadeo supreme",
+      visibility: "Unlisted",
+      date: "Dec 17, 2026",
+      views: 0,
+      comments: 0,
+      duration: "LOCAL",
+      color: "#3ea6ff",
+      fileUrl: url
+    };
+    videos.unshift(newVid);
+    playChime(659.25, 0.16);
+    renderTable();
+    selectVideo(newVid.id);
+  }
+
+  renderTable();
+  selectVideo(1);
+</script>
+</body>
+</html>
